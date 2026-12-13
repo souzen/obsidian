@@ -61,7 +61,7 @@ Unattended-capable (see "Unattended runs" in CLAUDE.md): never ask the user to c
 
 - **Detect**: exactly one attendee besides you.
 - **Resolve the handle**: take that attendee's email local-part (before `@`). If it contains a `.` (e.g. a contractor suffix like `.sii`, `.b3`), also try the part before the first `.`. Check whether `@<candidate>.md` exists in the People dir for either form.
-  - Match found → **2A**, handle = `@<candidate>`. Run `obsidian-meeting-f2f-agenda`'s Steps 2–4 (gather context, read the F2F template, build the agenda) for that handle. Skip its Step 5 confirmation.
+  - Match found → **2A**, handle = `@<candidate>`. Run `obsidian-meeting-f2f-agenda`'s Steps 2–3 (gather context, build the agenda from the F2F template) for that handle. Skip its Step 4 confirmation.
   - No match for either form → **2B**. Don't guess a handle, and don't check tags/aliases/other fields as a fallback — carry the attendee's raw email into Step 5 so the user can rename/create the matching person file manually. Example:
     ```
     ### jarek x łukasz (10:45–11:00)
