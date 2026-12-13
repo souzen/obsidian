@@ -100,7 +100,7 @@ These skills drive the main workflows. Each skill file is a detailed step-by-ste
 
 ## Templates
 
-`vault/work/resources/tools/obsidian/templates/` holds the latest templates for new notes: `daily.md` (journal), `project.md`, `@person.md` and `~team.md`. The other files in that folder are older period notes (weekly, monthly, quarterly, yearly).
+The Templates dir (see "Vault paths") holds the latest templates for new notes: `daily.md` (journal), `project.md`, `@person.md` and `~team.md`. The other files in that folder are older period notes (weekly, monthly, quarterly, yearly).
 
 - **`project.md`** — frontmatter (`tags`, `date-added`), then `## Outcomes`, `## Next Actions`, `## Resources`, `## Log %% fold %%` (Decisions, Questions, Issues, Messages)
 - **`@person.md`** — `## Talking points` (checkboxes to raise with the person), `## Log %% fold %%` (Decisions, Questions, Issues, Messages)
@@ -110,7 +110,7 @@ Existing notes may predate a template (e.g. person notes use `### Talking points
 
 ## Journal file format
 
-Daily notes follow this structure (populated by the `obsidian-journal-plan-my-day` skill using the template at `vault/work/resources/tools/obsidian/templates/daily.md`):
+Daily notes follow this structure (populated by the `obsidian-journal-plan-my-day` skill using `daily.md` from the Templates dir):
 
 ```markdown
 ## Meetings           # ### Title [[project-link]] subsections
@@ -149,7 +149,7 @@ Shared rules for any skill that attaches a note or agenda to a meeting in today'
 
 - **Project links**: `[[project-name]]` in headings — the name is the project filename without `.md`
 - **Note name prefixes** identify the note type, wherever the file sits: `@` person (`@handle.md`), `~` team (`~slug.md`), `$` system (`$name.md`, linked as `[[$name]]`). Projects have no prefix.
-- **People links**: `[[@handle]]` — handle = file name under `work/areas/_4_people/`
+- **People links**: `[[@handle]]` — handle per "Handles" in Working rules
 - **Team links**: `[[~team-slug]]` — team notes are named `~<slug>.md` under `work/areas/_4_people/teams/` (recurse into subfolders). The `~` prefix, not the subfolder, is what identifies a team note.
 - **System links**: `[[$name]]` — system notes are named `$<name>.md` (e.g. `work/areas/_2_gokart/sc/$feeder.md`). The `$` prefix, not the folder, is what identifies a system note.
 - **Person notes**: follow `templates/@person.md` — `Talking points` (running task checkboxes about things to raise/follow up with that person; `obsidian-journal-review` appends f2f Next Steps here) and `Log`, plus inline `[[...]]` links to teams/projects. Older notes may be empty or have a loose `### Goals` section. Don't impose frontmatter that isn't already there.

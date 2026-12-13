@@ -78,7 +78,7 @@ Unattended-capable (see "Unattended runs" in CLAUDE.md): never ask the user to c
 
 Applies to a meeting with no project match (category 5 or 6) that recurs **weekly or bi-weekly** (7- or 14-day interval in the calendar's recurrence pattern; daily and other patterns are excluded).
 
-- Find the most recent earlier journal file (`journal/`, then `journal/archive/`) that has a `### <same title>` heading, ignoring the time suffix and case.
+- Find the most recent earlier journal file (the Journal dir, then its `archive/`) that has a `### <same title>` heading, ignoring the time suffix and case.
 - Take the `[[...]]` links from that heading line and append them to today's heading — the user linked them by hand last time, so reuse them as-is.
 - No previous occurrence, or its heading has no links → add nothing.
 - Links only: do not copy the previous occurrence's notes or agenda.

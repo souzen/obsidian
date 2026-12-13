@@ -39,7 +39,7 @@ Read the project file and extract:
 
 ## Phase 1 — Gather Evidence (run in parallel)
 
-- **Journal:** `grep -il` the project name / `[[wikilink]]` in `journal/*.md` (skip `journal/archive/` unless the project is old). Read matches and look for blockers, delays, disagreements, unanswered questions, stop/pause language, and dependencies on other teams.
+- **Journal:** `grep -il` the project name / `[[wikilink]]` in the Journal dir (skip its `archive/` unless the project is old). Read matches and look for blockers, delays, disagreements, unanswered questions, stop/pause language, and dependencies on other teams.
 - **Linked people/teams:** read `[[@handle]]` and `[[~team]]` notes for open items touching this project (capacity, ownership conflicts, other priorities).
 - **Related projects:** read backlinked project files for dependencies or overlapping scope.
 - **Project's own file:** stale tasks, long-open questions, undecided decisions, and "todo" placeholders are risk signals in themselves.

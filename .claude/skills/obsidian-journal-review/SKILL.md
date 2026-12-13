@@ -15,7 +15,7 @@ Paths (Journal, Projects work then personal, People): see "Vault paths" in CLAUD
 
 **Rules**
 - Edit **in place** with the Edit tool (Write policy in CLAUDE.md).
-- Only change: the journal heading's tag and hour, the entry's `Next Steps` that were moved to the project or person (Steps 2c, 3c), the project's `Log` and `Next Actions`, the person's `Log` and `Talking points`, the f2f person's `[[@handle]]` links below the heading of their entry, the `⚠️ journal-review:` line under the heading (Step 4 removes it).
+- Only change: the journal heading's tag, the entry's `Next Steps` that were moved to the project or person (Steps 2c, 3c), the project's `Log` and `Next Actions`, the person's `Log` and `Talking points`, the f2f person's `[[@handle]]` links below the heading of their entry, the `⚠️ journal-review:` line under the heading (Step 4 removes it).
 - Never touch entries tagged `#claude-reviewed`.
 
 ---
@@ -114,7 +114,7 @@ In the entry's sub-sections replace each remaining `[[@handle]]` with `@handle`.
 
 ## Step 4 — Flip the tag
 
-For every entry, whatever Steps 2–3 did, delete the `⚠️ journal-review:` line under the heading if present (left by older runs), then edit the heading: `#claude-review` → `#claude-reviewed`, and remove the hour. `### magento / presta (11:30–11:55) [[integration-plugins]] #claude-review` → `### magento / presta [[integration-plugins]] #claude-reviewed`. The rest of the entry stays untouched.
+For every entry, whatever Steps 2–3 did, delete the `⚠️ journal-review:` line under the heading if present (left by older runs), then edit the heading: `#claude-review` → `#claude-reviewed`. The hour stays (the user removes it by hand during human review). `### magento / presta (11:30–11:55) [[integration-plugins]] #claude-review` → `### magento / presta (11:30–11:55) [[integration-plugins]] #claude-reviewed`. The rest of the entry stays untouched.
 
 ---
 
