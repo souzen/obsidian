@@ -17,6 +17,19 @@ The vault follows a loose Capture → Organize → Distill → Express flow (COD
 
 Consistency in capturing and reviewing matters more than any single note being polished or perfectly filed — see `inbox/the-code-system-my-way.md`.
 
+## Domains: work/ and my/
+
+The vault has two domains: separate knowledge, identical rules.
+
+| Domain | Scope |
+|---|---|
+| `work/` | Professional and engineering context: InPost / GoKart, teams, people, projects, architecture, SDLC and tooling notes. The owner is a software engineer, so technical knowledge lives here too. |
+| `my/` | Personal space: family, firearms, mind & body, finance, books, cooking, hobbies. |
+
+- **Knowledge stays separate**: a work-scoped skill (e.g. `obsidian-journal-plan-my-day`) reads only `work/`, and personal notes never appear in work artifacts. Skills that serve both (project review, premortem, close, journal review) take the domain from where the file lives. A name the user gives may be looked up in both domains (see "Find the project") only to resolve the file.
+- **Rules are shared**: PARA layout, templates, name prefixes, links, write policy, tags, review tags and language below apply identically to both domains and are written once. Where something is domain-specific, the text says so.
+- **Vault-level, shared by both**: `journal/` and `inbox/`.
+
 ## Vault structure
 
 Both `work/` and `my/` are organised using the **PARA method** (Projects → Areas → Resources → Archive):
@@ -31,7 +44,7 @@ Both `work/` and `my/` are organised using the **PARA method** (Projects → Are
 ├── todo.md                     # Loose personal to-do scratch list
 ├── journal/                    # Daily notes: YYYY-MM-DD.md (+ archive/, retro/)
 ├── inbox/                      # Incoming files, data files, clipped articles, PDFs, saved files and others
-├── work/                       # PARA system — professional context (InPost / GoKart)
+├── work/                       # PARA system — work and engineering context (InPost / GoKart)
 │   ├── inpost-kanban.md        # Active project board (Doing / Backlog / Done)
 │   ├── projects/               # P — one .md file per active project
 │   ├── areas/
@@ -43,7 +56,7 @@ Both `work/` and `my/` are organised using the **PARA method** (Projects → Are
 │   │   └── _5_inpost/          # A — InPost company-wide (onboarding, hybrid working)
 │   ├── resources/              # R — reference material, templates, PM docs (engineering-mgmt/, tools/)
 │   └── archive/                # A(rchive) — <year>/, people/, <team-name>/
-└── my/                         # PARA system — personal context (never used in work skills)
+└── my/                         # PARA system — personal space (never used in work related stuff)
     ├── personal-kanban.md      # Personal project board
     ├── me.md                   # Personal index (father, engineer, firearms, mind&body, finance)
     ├── projects/               # P — personal active projects
@@ -56,16 +69,17 @@ Both `work/` and `my/` are organised using the **PARA method** (Projects → Are
 
 Single source of truth for locations. Skills use these absolute paths and never relative ones — the working directory is `~/obsidian` for launchd jobs and varies interactively.
 
-| What | Path |
-|---|---|
-| Vault root | `/Users/lsosnicki/obsidian/vault` |
-| Journal | `/Users/lsosnicki/obsidian/vault/journal/` |
-| Inbox | `/Users/lsosnicki/obsidian/vault/inbox/` |
-| Work / personal projects | `/Users/lsosnicki/obsidian/vault/work/projects/`, `/Users/lsosnicki/obsidian/vault/my/projects/` |
-| People | `/Users/lsosnicki/obsidian/vault/work/areas/_4_people/` |
-| Teams | `/Users/lsosnicki/obsidian/vault/work/areas/_4_people/teams/` (recurse into subfolders) |
-| Templates | `/Users/lsosnicki/obsidian/vault/work/resources/tools/obsidian/templates/` |
-| F2F template | `/Users/lsosnicki/obsidian/vault/work/resources/engineering-mgmt/feedback/przepis_na_f2f.md` |
+| What | Domain | Path |
+|---|---|---|
+| Vault root | both | `/Users/lsosnicki/obsidian/vault` |
+| Journal | both | `/Users/lsosnicki/obsidian/vault/journal/` |
+| Inbox | both | `/Users/lsosnicki/obsidian/vault/inbox/` |
+| Projects | work | `/Users/lsosnicki/obsidian/vault/work/projects/` |
+| Projects | my | `/Users/lsosnicki/obsidian/vault/my/projects/` |
+| People | work | `/Users/lsosnicki/obsidian/vault/work/areas/_4_people/` |
+| Teams | work | `/Users/lsosnicki/obsidian/vault/work/areas/_4_people/teams/` (recurse into subfolders) |
+| Templates | both (stored under work) | `/Users/lsosnicki/obsidian/vault/work/resources/tools/obsidian/templates/` |
+| F2F template | work | `/Users/lsosnicki/obsidian/vault/work/resources/engineering-mgmt/feedback/przepis_na_f2f.md` |
 
 ## Skills (`.claude/skills/`)
 
