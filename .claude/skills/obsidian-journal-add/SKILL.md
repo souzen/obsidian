@@ -14,7 +14,7 @@ description: >
 
 Adds a cleaned-up meeting note to the daily journal. Writes only to the journal file — never to project files.
 
-**Journal:** `/Users/lsosnicki/obsidian/vault/journal/<YYYY-MM-DD>.md`
+**Journal file:** `<Journal dir>/<YYYY-MM-DD>.md` (paths: see "Vault paths" in CLAUDE.md)
 
 ---
 
@@ -28,7 +28,7 @@ Read the target file with the Read tool. If it exists, preserve all its content;
 
 ## Step 2 — Find the meeting (calendar)
 
-Use `Microsoft 365:outlook_calendar_search` on the target day:
+Search the calendar on the target day (tool name in "Journal meeting entries" in CLAUDE.md):
 
 - **Title given** → closest title match by keywords.
 - **Approximate time given** (e.g. "meeting at 2pm") → meeting starting or ending closest to it (±30 min).
@@ -73,7 +73,7 @@ Take the user's raw notes and:
 - Plain words; no intro phrases like "the team discussed that…".
 
 **People rule** — replace every person name, everywhere in the note, with a handle:
-- First and last name known → `@flastname`: first letter of the first name + last name, lowercase, no special characters (Łukasz Sośnicki → `@lsosnicki`).
+- First and last name known → first look in the People dir for an existing `@<first initial><surname>*.md` file and use its exact file name as the handle (`@bszymanska-olbrys`). No such file → `@flastname`: first letter of the first name + last name, lowercase, no special characters (Łukasz Sośnicki → `@lsosnicki`).
 - First or last name unknown → use what you have as `@person` or `@group`, lowercase.
 - Only in `Next Steps` is the handle a wikilink to the person file (`[[@lsosnicki]]`); handles with an unknown first or last name are never linked, and neither is `@lsosnicki` (the user) — it stays `**@lsosnicki**`.
 - Every handle that is not a wikilink is written in bold (`**@lsosnicki**`, `**@person**`, `**@group**`).
@@ -124,7 +124,7 @@ date: <YYYY-MM-DD>
 
 ```
 ✅ Note saved:
-📅 /Users/lsosnicki/obsidian/vault/journal/<YYYY-MM-DD>.md
+📅 <Journal dir>/<YYYY-MM-DD>.md
 📌 Meeting: <Title>
 ```
 

@@ -17,19 +17,17 @@ Based on Gary Klein's premortem technique (source note: `inbox/premortem-analysi
 
 The skill adapts the team workshop to a solo setting: Claude pre-fills candidate failure reasons from vault evidence, the user adds their own, then both are ranked and turned into mitigations.
 
-**Vault root:** `/Users/lsosnicki/obsidian/vault`
-**Project dirs:** `work/projects/` and `my/projects/`
-**Journal dir:** `journal/`
+Paths (Projects work and personal, Journal, Inbox): see "Vault paths" in CLAUDE.md.
 
 ---
 
 ## Phase 0 — Resolve and Read the Project
 
-If the user gave a full path → use it. If they gave a name → `ls` both project dirs, match case-insensitively ignoring dashes/spaces; if ambiguous, ask the user to pick.
+If the user gave a full path → use it. If they gave a name → find it per "Find the project" in CLAUDE.md; if ambiguous, ask the user to pick.
 
 Read the project file and extract:
 - `## Outcomes` (also `## Cele`, `## Wyniki`, `## Rezultaty`) — this defines what "success" means, so what "failure" means
-- `## Next Actions` (also `## Następne kroki`, `## TODO`, `## Tasks`), `Decisions`, `Questions`, `Issues` (nested `###` under `## Log` in the current template; older files have flat `###` sections or `####` under `### Log`)
+- `## Next Actions` (also `## Następne kroki`, `## TODO`, `## Tasks`), `Decisions`, `Questions`, `Issues` (headings matched by keyword, see "Templates" in CLAUDE.md)
 - Frontmatter people/teams (`owner`, `co-owner`, `EM`, `PM`, `SEM`, `members`, `team`) and body `[[...]]` links
 - An existing `Premortem` subsection (normally `### Premortem` under `## Log`; also accept `####` under `### Log` or a flat `###` one in older files), if any
 
@@ -52,9 +50,9 @@ Skip missing files with a one-line note; don't block on them.
 
 ## Phase 2 — Set the Scene
 
-Pick the time horizon: ask the user, or default to **6 months** ("9 months" for projects with a long rollout). Then state the scene in chat, in the project's language (PL/EN, never translate):
+Pick the time horizon: ask the user, or default to **6 months** ("9 months" for projects with a long rollout). Then state the scene in chat:
 
-> "Wyobraź sobie, że jest <date + horizon>. Projekt **<name>** zakończył się całkowitą porażką — outcome '<first outcome>' nie został osiągnięty. Co poszło nie tak?"
+> "Imagine it is <date + horizon>. Project **<name>** has failed completely — outcome '<first outcome>' was not achieved. What went wrong?"
 
 ---
 
@@ -123,7 +121,7 @@ Present the mitigations and ask:
 
 ## Phase 6 — Save
 
-Show the full proposed `### Premortem` subsection, then ask: "Save to the project file? (yes / edit first / skip)". On "yes", write with the Write tool.
+Show the full proposed `### Premortem` subsection, then ask: "Save to the project file? (yes / edit first / skip)". On "yes", write with the Edit tool (Write policy in CLAUDE.md).
 
 **Placement:** a `### Premortem` subsection nested under `## Log %% fold %%`, alongside `### Decisions` / `### Questions` / `### Issues`. Append it after the last existing subsection of the Log. If the project file has no `## Log` section (older files), create `## Log  %% fold %%` at the end of the file and put the subsection there. Do not touch other sections' content except appending confirmed mitigations to `## Next Actions` as `- [ ]` items prefixed so they are traceable, e.g. `- [ ] (premortem) <action>`.
 

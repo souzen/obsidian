@@ -7,8 +7,7 @@ description: Saves uploaded files (PDF, DOCX, image) or web article URLs as stru
 
 Saves uploaded files or web articles as structured Markdown notes into the user's Obsidian vault inbox.
 
-**Vault path:** `/Users/lsosnicki/obsidian/vault`
-**Target folder:** `/Users/lsosnicki/obsidian/vault/inbox/`
+**Target folder:** the Inbox dir (see "Vault paths" in CLAUDE.md), `/Users/lsosnicki/obsidian/vault/inbox/`
 
 ---
 
@@ -125,7 +124,7 @@ Tags go in the YAML frontmatter at the top. Always include `inbox` as the first 
 After writing the files, always confirm:
 
 ```
-✅ Zapisano do Obsidian:
+✅ Saved to Obsidian:
 📄 /Users/lsosnicki/obsidian/vault/inbox/<filename>.md  ← summary
 📎 /Users/lsosnicki/obsidian/vault/inbox/<filename>.<ext>  ← original file
 🏷️ Tags: #inbox #<tag1> #<tag2>
@@ -133,7 +132,7 @@ After writing the files, always confirm:
 
 For URL input (no file to copy):
 ```
-✅ Zapisano do Obsidian:
+✅ Saved to Obsidian:
 📄 /Users/lsosnicki/obsidian/vault/inbox/<filename>.md
 🏷️ Tags: #inbox #<tag1> #<tag2>
 ```

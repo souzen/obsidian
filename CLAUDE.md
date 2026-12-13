@@ -11,8 +11,8 @@ This is an Obsidian vault + Claude Code skills configuration. The actual note co
 The vault follows a loose Capture → Organize → Distill → Express flow (CODE), each stage handled by different skills:
 
 - **Capture** — raw input lands with minimal friction and no expectation of polish: `inbox/` (articles/PDFs via `obsidian-inbox-add`), `journal/YYYY-MM-DD.md` (meeting notes via `obsidian-journal-add`, daily tasks via `obsidian-journal-plan-my-day`). Mixed Polish/English and voice-dictation artifacts are expected here, not cleaned up yet.
-- **Organize** — captured material is filed into the PARA structure (`work/`, `my/`): action items move out of the journal into the matching project file; completed/paused items eventually move to `archive/` (manual, no skill does this automatically).
-- **Distill** — `obsidian-journal-review` moves the Decisions and Next Steps of journal entries tagged `#claude-review` into the linked project; `obsidian-project-outcomes-review` turns a project's raw next-actions into an outcomes-over-outputs framing and prunes stale/duplicate tasks.
+- **Organize** — captured material is filed into the PARA structure (`work/`, `my/`): action items move out of the journal into the matching project file; completed/paused projects move to `archive/` via `obsidian-project-close` (people, teams, docs and journal files are archived manually).
+- **Distill** — `obsidian-journal-review` moves the Decisions and Next Steps of journal entries tagged `#claude-review` into the linked project or person; `obsidian-project-outcomes-review` turns a project's raw next-actions into an outcomes-over-outputs framing and prunes stale/duplicate tasks; `obsidian-project-premortem-analysis` turns a project's failure modes into ranked risks and mitigations.
 - **Express** — distilled context becomes something usable in a real conversation: `obsidian-meeting-f2f-agenda` and `obsidian-meeting-any-agenda` turn accumulated notes into a concrete meeting agenda.
 
 Consistency in capturing and reviewing matters more than any single note being polished or perfectly filed — see `inbox/the-code-system-my-way.md`.
@@ -28,26 +28,44 @@ Both `work/` and `my/` are organised using the **PARA method** (Projects → Are
 
 ```
 ~/obsidian/vault/
-├── journal/                    # Daily notes: YYYY-MM-DD.md
+├── todo.md                     # Loose personal to-do scratch list
+├── journal/                    # Daily notes: YYYY-MM-DD.md (+ archive/, retro/)
 ├── inbox/                      # Incoming files, data files, clipped articles, PDFs, saved files and others
 ├── work/                       # PARA system — professional context (InPost / GoKart)
 │   ├── inpost-kanban.md        # Active project board (Doing / Backlog / Done)
 │   ├── projects/               # P — one .md file per active project
 │   ├── areas/
-│   │   ├── people/             # A — @name.md person notes
+│   │   ├── _1_career/          # A — career
+│   │   ├── _2_gokart/          # A — GoKart domain (systems `$name.md` under sc/)
+│   │   ├── _3_global-tech/     # A — global tech: SDLC, incident management, dev metrics, GADRs
+│   │   ├── _4_people/          # A — @name.md person notes
 │   │   │   └── teams/          # A — team notes; subfolders per org grouping (gokart/, platform/, consumer/), plus top-level team files
-│   │   ├── platform/           # A — platform/devops domain
-│   │   └── tech/               # A — technical domain notes
-│   ├── resources/              # R — reference material, templates, PM docs
-│   └── archive/                # A(rchive) — completed / paused work items
+│   │   └── _5_inpost/          # A — InPost company-wide (onboarding, hybrid working)
+│   ├── resources/              # R — reference material, templates, PM docs (engineering-mgmt/, tools/)
+│   └── archive/                # A(rchive) — <year>/, people/, <team-name>/
 └── my/                         # PARA system — personal context (never used in work skills)
     ├── personal-kanban.md      # Personal project board
     ├── me.md                   # Personal index (father, engineer, firearms, mind&body, finance)
     ├── projects/               # P — personal active projects
     ├── areas/                  # A — life areas: engineer, father, finance, firearms, mind&body
     ├── resources/              # R — books, cook, interview notes
-    └── archive/                # A(rchive) — completed personal items
+    └── archive/                # A(rchive) — <year>/ with a yearly archive board
 ```
+
+## Vault paths
+
+Single source of truth for locations. Skills use these absolute paths and never relative ones — the working directory is `~/obsidian` for launchd jobs and varies interactively.
+
+| What | Path |
+|---|---|
+| Vault root | `/Users/lsosnicki/obsidian/vault` |
+| Journal | `/Users/lsosnicki/obsidian/vault/journal/` |
+| Inbox | `/Users/lsosnicki/obsidian/vault/inbox/` |
+| Work / personal projects | `/Users/lsosnicki/obsidian/vault/work/projects/`, `/Users/lsosnicki/obsidian/vault/my/projects/` |
+| People | `/Users/lsosnicki/obsidian/vault/work/areas/_4_people/` |
+| Teams | `/Users/lsosnicki/obsidian/vault/work/areas/_4_people/teams/` (recurse into subfolders) |
+| Templates | `/Users/lsosnicki/obsidian/vault/work/resources/tools/obsidian/templates/` |
+| F2F template | `/Users/lsosnicki/obsidian/vault/work/resources/engineering-mgmt/feedback/przepis_na_f2f.md` |
 
 ## Skills (`.claude/skills/`)
 
@@ -56,10 +74,12 @@ These skills drive the main workflows. Each skill file is a detailed step-by-ste
 | Skill | Trigger phrases | What it does |
 |---|---|---|
 | `obsidian-journal-add` | "add to journal", "meeting notes", "save to Obsidian" | Appends a meeting note to `journal/YYYY-MM-DD.md` (journal only — never writes to project files) |
-| `obsidian-journal-import-wispr` | "import wispr notes", "add new wispr notes to journal", "sync wispr" | Fetches finalized Wispr Flow notes, skips already imported ones, and runs `obsidian-journal-add` for each (asks before each note) |
+| `obsidian-journal-import-wispr` | "import wispr notes", "add new wispr notes to journal", "sync wispr" | Fetches finalized Wispr Flow notes, skips already imported ones, and runs `obsidian-journal-add` for each (asks only before creating a new entry) |
 | `obsidian-journal-plan-my-day` | "plan my day", "what's on my agenda" | Builds today's journal file's Meetings section from the calendar |
-| `obsidian-journal-review` | "review journal", "przejrzyj dziennik" | For journal entries tagged `#claude-review`: copies Decisions into the linked project's Log, appends Next Steps to its Next Actions, then retags `#claude-reviewed` |
+| `obsidian-journal-review` | "review journal", "przejrzyj dziennik" | For journal entries tagged `#claude-review`: the first link decides — a project gets Decisions in its Log and Next Steps in its Next Actions, a person (f2f) gets them in Log and Talking points; then retags `#claude-reviewed` |
 | `obsidian-project-outcomes-review` | "review project", "sprawdź projekt", "przejrzyj projekt", "wygeneruj outcome dla projektu" | Reviews a project file for language quality, outcomes quality, and next-actions relevance |
+| `obsidian-project-premortem-analysis` | "premortem", "zrób premortem", "what could go wrong with project X" | Imagines the project failed, ranks the failure reasons, saves a `### Premortem` table with mitigations in the project's Log |
+| `obsidian-project-close` | "close project", "zamknij projekt", "zarchiwizuj projekt" | Stamps `date-resolved`, moves the project to `archive/<year>/`, moves its kanban card to the yearly archive board |
 | `obsidian-inbox-add` | "save to vault", "zapisz do vaulta" | Summarises a PDF/URL and writes a structured note to `inbox/` |
 | `obsidian-meeting-f2f-agenda` | "prepare f2f agenda", "przygotuj agendę na f2f", "agenda na spotkanie z @X" | Builds a proposed 1:1 agenda for a person from vault context (projects, teams, journal); offers to save as today's meeting note |
 | `obsidian-meeting-any-agenda` | "prepare meeting agenda", "przygotuj agendę na spotkanie", "agenda na spotkanie o <project>" | Builds a proposed agenda for a project-related meeting from the project's own Outcomes/Next Actions/Decisions; offers to save as today's meeting note |
@@ -91,13 +111,28 @@ Daily notes follow this structure (populated by the `obsidian-journal-plan-my-da
 
 Shared rules for any skill that attaches a note or agenda to a meeting in today's journal:
 
-- **Find the meeting** (Outlook calendar, `Microsoft 365:outlook_calendar_search`): match by title keywords on the target day; else by approximate time (±30 min); else the meeting that ended latest before now. If today's journal already has a matching `### <title>` heading, use it instead. Keep title and `HH:MM–HH:MM`; never save participants.
+- **Find the meeting** (Outlook calendar, `mcp__claude_ai_Microsoft_365__outlook_calendar_search`): match by title keywords on the target day; else by approximate time (±30 min); else the meeting that ended latest before now. If today's journal already has a matching `### <title>` heading, use it instead. Keep title and `HH:MM–HH:MM`; never save participants.
 - **Find the project**: look in `work/projects/` first (`ls`), then in `my/projects/` only if there is no match. Match the name case-insensitively, ignoring dashes/spaces. One match → use it; more than one → ask the user; none in either folder → the calling skill decides.
-- **Insert the entry**: existing `### <title>` heading → insert under it; `## Meetings` exists but no such heading → append `### <title> (HH:MM–HH:MM) [[links]]` at the end of that section; no `## Meetings` section → append the section at the end of the file. Write the full file, not a patch.
+- **Insert the entry**: existing `### <title>` heading → insert under it; `## Meetings` exists but no such heading → append `### <title> (HH:MM–HH:MM) [[links]]` at the end of that section; no `## Meetings` section → append the section at the end of the file.
+
+## Working rules
+
+- **Write policy**: change an existing vault file in place with the Edit tool, one targeted edit per change, so unrelated lines (invisible characters, trailing spaces) stay byte-identical. Use Write only to create a new file.
+- **Unattended runs** (launchd, `claude -p`): never ask a question. Skip what would need an answer, and list it in the final report.
+- **Skill output language**: prompts, confirmations, reports and agenda labels written by a skill are English. The note content keeps its own language per section (see Language below). Trigger phrases in skill descriptions stay bilingual.
+- **Handles**: a person's handle is the file name in `_4_people/` (`@bszymanska-olbrys.md` → `@bszymanska-olbrys`). Only when no file exists is it built as `@flastname` (see `obsidian-journal-add`).
+
+## Glossary
+
+- **Entry** — a `###` meeting heading in a journal file with everything below it.
+- **Next Steps** — checkbox action points inside a journal entry. `obsidian-journal-review` moves them out of the journal.
+- **Next Actions** — the `## Next Actions` list of a project file (destination of a project entry's Next Steps).
+- **Talking points** — the `## Talking points` list of a person file (destination of an f2f entry's Next Steps).
+- **Log** — the `## Log %% fold %%` section of a project, person or team: Decisions, Questions, Issues, Messages.
+- **f2f** — a 1:1 meeting whose heading's first link is `[[@handle]]`.
 
 ## Key conventions
 
-- **Vault path**: always `~/obsidian/vault` (not the git repo root)
 - **Project links**: `[[project-name]]` in headings — the name is the project filename without `.md`
 - **Note name prefixes** identify the note type, wherever the file sits: `@` person (`@handle.md`), `~` team (`~slug.md`), `$` system (`$name.md`, linked as `[[$name]]`). Projects have no prefix.
 - **People links**: `[[@handle]]` — handle = file name under `work/areas/_4_people/`
@@ -107,9 +142,9 @@ Shared rules for any skill that attaches a note or agenda to a meeting in today'
 - **Action items**: saved to the matching project file, not left in the journal
 - **Language**: notes are mixed Polish/English; detect per-section, never translate
 - **Meeting titles**: strip time patterns (`HH:MM`, `HH:MM–HH:MM`) before using as headings
-- **Kanban**: only `## Doing` column matters; `- [ ]` = active, `- [x]` = done today
+- **Kanban**: a project is a card `- [ ] [[project-name]]` in a lane of `work/inpost-kanban.md` or `my/personal-kanban.md`. Closing a project (`obsidian-project-close`) moves its card to the yearly archive board.
 - **`#claude-review` / `#claude-reviewed` tags**: `#claude-review` on a meeting heading in the journal queues that entry for `obsidian-journal-review`; after processing it becomes `#claude-reviewed` and is never processed again
-- **Archive**: manual only, no skill does this automatically. Observed pattern: project/area files → `archive/<year>/`; inactive people → `archive/people/`; team-specific docs → `archive/<team-name>/`; kanban boards snapshotted as `<board-name>-archive-<year>.md`. Journal archive is flat (`journal/archive/YYYY-MM-DD.md`, no year subfolder) — inconsistent with the others but that's the real state.
+- **Archive**: projects are archived by `obsidian-project-close` into `archive/<year>/`, with the yearly board `<inpost|personal>-projects-archive-<year>.md`. Everything else is manual: inactive people → `archive/people/`; team-specific docs → `archive/<team-name>/`. Journal archive is flat (`journal/archive/YYYY-MM-DD.md`, no year subfolder) — inconsistent with the others but that's the real state.
 - **Tags live in two places**: personal project files often tag via frontmatter (`tags:\n  - firearms`), while kanban boards mix in inline `#hashtag` text on the same line as the item. A tag-based search/analysis must check both — grepping only for `#hashtag` will silently miss frontmatter-tagged files.
 - **Voice-dictated meeting notes can be garbled**: raw dictated text occasionally mis-transcribes meeting titles, acronyms, or proper nouns (e.g. a meeting title heard as unrelated words, or a topic word garbled into something that looks like a real acronym). When the dictated content doesn't cleanly match the calendar event or vault content, flag the mismatch to the user instead of silently guessing.
 
@@ -124,7 +159,7 @@ Scheduled tasks are launchd jobs. The plists in `launchd/` are the **source of t
 
 ## MCP integrations
 
-- **Microsoft 365** — calendar and email search (pre-approved in `settings.local.json`)
+- **Microsoft 365** — calendar and email search, tool names `mcp__claude_ai_Microsoft_365__outlook_calendar_search` and `mcp__claude_ai_Microsoft_365__outlook_email_search` (pre-approved in `settings.local.json`)
 - **PDF Viewer** — read PDFs for inbox summarisation
 
 Vault files themselves are read/written with the built-in Read/Write/Edit tools and Bash (`ls`, `cp`) — there is no "Filesystem" MCP server. Skill files should reference these, not `Filesystem:*` tool calls.

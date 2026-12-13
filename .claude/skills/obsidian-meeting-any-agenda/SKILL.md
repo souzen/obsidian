@@ -19,11 +19,7 @@ description: >
 Builds a proposed agenda for a project-related meeting, grounded in what's actually
 in the vault, then optionally saves it as today's meeting note.
 
-**Vault:** `/Users/lsosnicki/obsidian/vault`
-**Projects:** `/Users/lsosnicki/obsidian/vault/work/projects/`
-**People:** `/Users/lsosnicki/obsidian/vault/work/areas/people/`
-**Teams:** `/Users/lsosnicki/obsidian/vault/work/areas/people/teams/` (recurse into subfolders — team notes are named `~<slug>.md`)
-**Journal:** `/Users/lsosnicki/obsidian/vault/journal/`
+Paths (Projects, People, Teams, Journal): see "Vault paths" in CLAUDE.md. Project meetings get no agenda from `obsidian-journal-plan-my-day`; this skill is the on-demand way to build one.
 
 ---
 
@@ -31,7 +27,7 @@ in the vault, then optionally saves it as today's meeting note.
 
 Input is a project name (e.g. `stage-env`, `product-feeds`, `cag-upgrade`).
 
-- `ls work/projects/` and match case-insensitively against filenames (ignore dashes/spaces, per "Journal meeting entries" in CLAUDE.md).
+- Find the project per "Journal meeting entries" in CLAUDE.md.
 - If ambiguous (>1 match) or no match → ask the user to pick / confirm the filename.
 - Read the resolved file with the Read tool.
 
@@ -50,7 +46,7 @@ Extract, section by section:
 - Issues — open issues/blockers
 - Resources — links (Jira, Confluence, SharePoint). List them for reference; do not fetch external URLs unless the user explicitly asks
 
-Decisions/Questions/Issues/Resources: match by keyword, not a fixed heading level. The current project template (`templates/project.md`) nests Decisions/Questions/Issues as `### Decisions` / `### Questions` / `### Issues` under a `## Log %% fold %%` parent, with `## Resources` moved earlier — but older project files still use `###` for the top-level sections and flat `###` (or `####` under `### Log`) for these. Handle both.
+Decisions/Questions/Issues/Resources: match headings by keyword (see "Templates" in CLAUDE.md).
 
 ### 2b — People and teams linked to the project
 From frontmatter (`owner`, `co-owner`, `EM`, `PM`, `SEM`, `members`, `team`) and any `[[@handle]]` mentions in the body. For each, note their role — this tells you who should be in the room / whose open items matter here.
@@ -58,7 +54,7 @@ From frontmatter (`owner`, `co-owner`, `EM`, `PM`, `SEM`, `members`, `team`) and
 Plain-text names in the body with no `[[@handle]]` link (e.g. an external contact mentioned only by first name) have no person note to check, but still surface them narratively next to the action item they're tied to — don't drop them just because they're unlinked.
 
 ### 2c — Recent journal mentions
-`grep -rl "<project-name>" journal/*.md` (try both the exact filename and its `[[wikilink]]` form, e.g. `[[stage-env]]`).
+`grep -rl "<project-name>"` over the journal files (try both the exact filename and its `[[wikilink]]` form, e.g. `[[stage-env]]`).
 
 Read matching files — look for:
 - Past meeting notes about this project
@@ -77,16 +73,16 @@ If that journal heading **already has content under it**, treat it as additional
 There is no fixed template — derive the shape from what Step 2 actually found. A typical shape:
 
 - **Status / recap** — current state vs. `## Outcomes`, recent progress from journal (2c)
-- **Decyzje do podjęcia** — open Decisions and any Next Actions that are really decisions in disguise
-- **Otwarte pytania** — Questions
-- **Blokery** — Issues
+- **Decisions to make** — open Decisions and any Next Actions that are really decisions in disguise
+- **Open questions** — Questions
+- **Blockers** — Issues
 - **Next steps** — remaining `## Next Actions`, with the linked people (2b) who'd own each
 
 Output the agenda as a bullet list (`-`), not a numbered list — including when saving it into the journal (Step 4).
 
 Skip any of these sections if Step 2 found nothing for it — don't invent content. Cite the source section inline, e.g.:
 ```
-- Decyzja: czy przechodzimy na rozwiązanie off-the-shelf, czy zostaje CAG jako open source? (Decisions, [[cag-upgrade]])
+- Decision: do we move to an off-the-shelf solution, or does CAG stay open source? (Decisions, [[cag-upgrade]])
 ```
 
 If a journal mention (2c) surfaced something not yet reflected in the project file (e.g. a decision made verbally but not logged), flag it explicitly so the user can decide whether to update the project file too — don't fold it in silently.
@@ -101,13 +97,13 @@ If Step 2 found nothing usable (empty project file, no journal mentions) → say
 
 After presenting the agenda, ask:
 
-> "Zapisać tę agendę jako notatkę dzisiejszego spotkania w journalu? (tak / nie)"
+> "Save this agenda as today's meeting note in the journal? (yes / no)"
 
 **If yes:**
 - Use the meeting title/time found in Step 2d, or ask the user for one if nothing matched.
 - Insert the agenda bullets under that meeting heading, following the insertion rules in "Journal meeting entries" in CLAUDE.md.
 - Link the project after the heading, e.g. `### <title> [[project-name]]`, plus any people/teams from 2b worth linking.
-- Save with the Write tool (full file, not a patch) and confirm:
+- Save with the Edit tool per the Write policy in CLAUDE.md and confirm:
   ```
   ✅ Note saved:
   📅 journal/<YYYY-MM-DD>.md
@@ -122,7 +118,7 @@ After presenting the agenda, ask:
 
 | Situation | Behaviour |
 |---|---|
-| Project name not found in `work/projects/` | Ask the user to confirm the exact filename |
+| Project name not found in either projects dir | Ask the user to confirm the exact filename |
 | Project file has only placeholder content (`todo`, `outcomes`, `decisions`) | Note it explicitly; build agenda mostly from journal mentions and linked people instead |
 | No journal mentions found at all | Continue with project-file-only agenda, say so explicitly |
 | No meeting found today (calendar or journal) | Still offer to save — create a new heading without a time, ask user for a title if needed |

@@ -4,19 +4,17 @@ description: >
   Use when journal entries are tagged #claude-review, or the user says "review journal",
   "przejrzyj dziennik", "process journal entries", "move decisions and next steps to projects",
   "przenieś decyzje i next steps do projektów". Runs unattended on weekdays (before
-  obsidian-journal-plan-my-day and hourly), so it never asks questions.
+  obsidian-journal-plan-my-day and every 30 minutes), so it never asks questions.
 ---
 
 # obsidian-journal-review
 
 For every journal entry tagged `#claude-review`: copies its **Decisions** into the Log of the linked project or person, moves its **Next Steps** out of the entry into the project's Next Actions or the person's Talking points, then marks the entry `#claude-reviewed`. No language correction, no day summary. Unattended: never ask, report what can't be done.
 
-**Journal dir:** `/Users/lsosnicki/obsidian/vault/journal/` (skip `archive/`)
-**Projects:** `/Users/lsosnicki/obsidian/vault/work/projects/<name>.md`, then `/Users/lsosnicki/obsidian/vault/my/projects/<name>.md`
-**People:** `/Users/lsosnicki/obsidian/vault/work/areas/_4_people/@<handle>.md`
+Paths (Journal, Projects work then personal, People): see "Vault paths" in CLAUDE.md. Skip the journal `archive/`.
 
 **Rules**
-- Edit **in place** with the Edit tool; never rewrite a whole file.
+- Edit **in place** with the Edit tool (Write policy in CLAUDE.md).
 - Only change: the journal heading's tag and hour, the entry's `Next Steps` that were moved to the project or person (Steps 2c, 3c), the project's `Log` and `Next Actions`, the person's `Log` and `Talking points`, the f2f person's `[[@handle]]` links below the heading of their entry, the `⚠️ journal-review:` line under the heading (Step 4 removes it).
 - Never touch entries tagged `#claude-reviewed`.
 
@@ -24,7 +22,7 @@ For every journal entry tagged `#claude-review`: copies its **Decisions** into t
 
 ## Step 1 — Find marked entries
 
-`grep -n -E '#claude-review($|[^a-zA-Z])' /Users/lsosnicki/obsidian/vault/journal/*.md` (`#claude-reviewed` does not match).
+`grep -n -E '#claude-review($|[^a-zA-Z])' <Journal dir>/*.md` (`#claude-reviewed` does not match).
 
 An **entry** is the `###` heading carrying the tag plus everything below it up to the next heading of the same or higher level. Its sub-sections are `Overview`, `Next Steps`, `Decisions` (`####`, matched by keyword). **Hour** in a heading means any time form: `(11:30–11:55)`, `11:30-11:55`, `(09:30)`, `[09:30]`.
 
@@ -35,7 +33,7 @@ No marked entries → say so and stop. Otherwise read each journal file and run 
 ## Step 2 — Which link decides
 
 The **first** `[[...]]` after the meeting title in the heading decides; any further links are ignored. First link is:
-- a project (`work/projects/<name>.md`, else `my/projects/<name>.md`) → Step 2, skip Step 3
+- a project (found per "Find the project" in CLAUDE.md) → Step 2, skip Step 3
 - a person (`[[@handle]]`) → Step 3, skip Step 2
 - anything else (team `[[~…]]`, system `[[$…]]`, unknown, no link) → skip Steps 2 and 3, nothing moved
 

@@ -17,24 +17,14 @@ description: >
 
 Reviews a project `.md` file in the Obsidian vault across three sequential phases.
 
-**Vault root:** `/Users/lsosnicki/obsidian/vault`  
-**Project dirs:** `work/projects/` and `my/projects/`  
-**Journal dir:** `journal/`
+Paths (Projects work and personal, Journal): see "Vault paths" in CLAUDE.md.
 
 ---
 
 ## Phase 0 — Resolve File Path
 
 If the user provided a full path → use it directly.  
-If the user provided a project name → search for a matching file:
-
-Use Bash:
-```
-ls /Users/lsosnicki/obsidian/vault/work/projects/
-ls /Users/lsosnicki/obsidian/vault/my/projects/
-```
-
-Match by filename (case-insensitive, ignore dashes/spaces). If ambiguous → ask the user to pick.
+If the user provided a project name → find the file per "Find the project" in CLAUDE.md. If ambiguous → ask the user to pick.
 
 Read the file with the Read tool: `<resolved_path>`
 
@@ -46,7 +36,7 @@ Extract, for use in Phase 3:
 
 Before evaluating anything, do a cheap check for whether this project has been explicitly paused/stopped/deprioritized:
 
-`grep -il "<project-name>\|\[\[<project-name>\]\]" journal/*.md`
+`grep -il "<project-name>\|\[\[<project-name>\]\]" <Journal dir>/*.md`
 
 Skim any matches for stop/pause language (e.g. "stopujemy", "wstrzymujemy", "zawieszamy", "on hold", "pausing", "deprioritized"). This is a fast pre-check, not the full journal read (that happens in Phase 3b-1) — its only purpose is to carry a `paused: yes/no + source` flag into Phase 2, since Phase 2 runs before Phase 3.
 
@@ -83,7 +73,7 @@ Show the user a **diff-style summary** in chat:
 - Line 41: Style: "we need to do X thing" → "Do X"
 ```
 
-Then **auto-save** the corrected file using the Write tool.
+Then **auto-save** by applying each fix with the Edit tool (Write policy in CLAUDE.md).
 
 Confirm: `✅ Language corrections saved to <filename>`
 
@@ -181,7 +171,7 @@ Present the proposed `## Outcomes` section in full. Ask:
 
 > "Should I replace the Outcomes section with this? (yes / edit first / skip)"
 
-On "yes" → update file with the Write tool and confirm.  
+On "yes" → replace the section with the Edit tool and confirm.  
 On "edit first" → iterate on the draft in chat.  
 On "skip" → move to Phase 3 without saving.
 
@@ -193,7 +183,7 @@ On "skip" → move to Phase 3 without saving.
 
 ### Step 3a — Read current next actions, decisions, and questions
 
-Find `## Next Actions` (also accept `## Następne kroki`, `## TODO`, `## Tasks`), `Decisions`, and `Questions` — match by keyword, not a fixed heading level: the current project template (`templates/project.md`) nests these as `### Decisions` / `### Questions` / `### Issues` under a `## Log %% fold %%` parent, but older project files still use `###` top-level sections and flat `###` (or `####` under `### Log`) for these. Handle both.
+Find `## Next Actions` (also accept `## Następne kroki`, `## TODO`, `## Tasks`), `Decisions`, and `Questions` — headings matched by keyword (see "Templates" in CLAUDE.md).
 
 Extract:
 - `- [ ]` open tasks, `- [x]` completed tasks (for context only)
@@ -207,7 +197,7 @@ Run these lookups in parallel:
 
 **3b-1 — Recent journal entries (last 7 calendar days)**
 
-Use Bash `ls /Users/lsosnicki/obsidian/vault/journal/`. Read whichever journal files fall in the last 7 calendar days (the vault may not have a file for every day — read what exists in that window, don't assume 7 contiguous files). Search for:
+Use Bash `ls` on the Journal dir. Read whichever journal files fall in the last 7 calendar days (the vault may not have a file for every day — read what exists in that window, don't assume 7 contiguous files). Search for:
 - Mentions of this project (by name, filename, or `[[wikilink]]`)
 - Any `- [ ]` tasks that reference this project
 - Any decisions or blockers logged in meetings
@@ -215,7 +205,7 @@ Use Bash `ls /Users/lsosnicki/obsidian/vault/journal/`. Read whichever journal f
 
 **3b-2 — Backlinked files**
 
-For each `[[link]]` found in the project file body **and** each `[[@handle]]`/`[[~team]]` link found in frontmatter (Phase 0), use the Read tool on `/Users/lsosnicki/obsidian/vault/<resolved_link>.md`.
+For each `[[link]]` found in the project file body **and** each `[[@handle]]`/`[[~team]]` link found in frontmatter (Phase 0), use the Read tool on the linked note (People and Teams dirs per "Vault paths" in CLAUDE.md).
 Look for tasks or updates that relate back to this project.
 
 ### Step 3c — Analyze and propose upgrades
@@ -258,7 +248,7 @@ Proposed changes:
 Ask:
 > "Should I apply these changes to the Next Actions section? (yes / pick individually / skip)"
 
-On "yes" → apply all changes and save with the Write tool.  
+On "yes" → apply all changes with the Edit tool.  
 On "pick individually" → present each change as a y/n confirmation.  
 On "skip" → do not modify, just summarize findings in chat.
 

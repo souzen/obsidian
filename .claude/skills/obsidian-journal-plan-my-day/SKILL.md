@@ -9,23 +9,21 @@ Creates a structured daily plan **for work matters only** and saves it to the Ob
 
 > ⚠️ Scope: `work/` system only. Never pull data from `my/` — that PARA system covers personal matters and does not belong in the daily plan.
 
-**Vault:** `/Users/lsosnicki/obsidian/vault`
-**Journal:** `/Users/lsosnicki/obsidian/vault/journal/`
-**Template:** `/Users/lsosnicki/obsidian/vault/work/resources/tools/obsidian/templates/daily.md`
+Paths (Journal, Projects, People, Templates): see "Vault paths" in CLAUDE.md. **Template:** `daily.md` in the Templates dir.
 
 ---
 
 ## Step 1 — Determine the date
 
 - Default: **today**. If "tomorrow" → use tomorrow's date.
-- Format: `YYYY-MM-DD` → target file: `/Users/lsosnicki/obsidian/vault/journal/<YYYY-MM-DD>.md`
+- Format: `YYYY-MM-DD` → target file: `<Journal dir>/<YYYY-MM-DD>.md`
 
 ---
 
 ## Step 2 — Prepare the journal file's structure
 
-- **Journal file** — Read tool on the target path (`/Users/lsosnicki/obsidian/vault/journal/<YYYY-MM-DD>.md`).
-- **Template** — Read tool on `/Users/lsosnicki/obsidian/vault/work/resources/tools/obsidian/templates/daily.md`.
+- **Journal file** — Read tool on the target path.
+- **Template** — Read tool on `daily.md` in the Templates dir.
   - If it does not exist → abort and inform the user.
 - **File exists** → keep its current structure as-is; use the template only as a reference for which sections/placeholders should exist, so you know what to fill in later — do not reorder or replace existing headings.
 - **File does not exist** → use the loaded template as the base structure for the new file.
@@ -37,7 +35,7 @@ This step only establishes the skeleton — actual data gets filled in during St
 
 ## Step 3 — Gather all inputs (in parallel)
 
-- **Calendar** — `outlook_calendar_search` (date: the full target day, max_results: 20, timezone: Europe/Warsaw / CET/CEST).
+- **Calendar** — calendar search (tool name in "Journal meeting entries" in CLAUDE.md; date: the full target day, max_results: 20, timezone: Europe/Warsaw / CET/CEST).
   - Save: title, time (HH:MM–HH:MM), whether the meeting is recurring (series), meeting description (if present), and attendees.
   - Attendees are used only for the F2F detection in Step 4 — the Meetings section itself never persists either (see Step 5).
 
@@ -47,7 +45,7 @@ This step only establishes the skeleton — actual data gets filled in during St
 
 Assign every calendar meeting from Step 3 to exactly one of the 6 categories below. Evaluate them **in this order — the first match wins**. For each meeting, build whatever the category calls for and carry it (keyed by meeting) into Step 5.
 
-This skill runs unattended (including via the daily cron) — never ask the user to confirm a match or "should I save?"; write directly.
+Unattended-capable (see "Unattended runs" in CLAUDE.md): never ask the user to confirm a match or "should I save?"; write directly.
 
 | # | Category | Detected when | Agenda | Heading / content in the note |
 |---|---|---|---|---|
@@ -55,15 +53,15 @@ This skill runs unattended (including via the daily cron) — never ask the user
 | 2A | **F2F — person file found** | exactly one attendee besides you (`lsosnicki@inpost.pl`) and a person file matches | `obsidian-meeting-f2f-agenda` | `[[@handle]]` (plus any project links the agenda references) after the heading, then the agenda bullets directly under it — same checkbox format `obsidian-meeting-f2f-agenda` produces |
 | 2B | **F2F — no person file** | exactly one attendee besides you, no person file matches | none | the attendee's raw email as a plain line directly below the heading (no formatting, no guessed handle) |
 | 3 | **Company-wide** | title contains (case-insensitive) `All Hands`, `Town Hall`, `Kickoff`, `Company`, `Ogólne`, `Cała firma` | none — never run `obsidian-meeting-any-agenda` | plain heading, even if the title also matches a project filename |
-| 4 | **Project meeting** | title matches a `work/projects/` filename | none — do not run `obsidian-meeting-any-agenda` | `[[project-name]]` after the heading; no agenda |
+| 4 | **Project meeting** | title matches a work project filename | none — do not run `obsidian-meeting-any-agenda` | `[[project-name]]` after the heading; no agenda |
 | 5 | **Reduced agenda** | no project match, but journal mentions (grep by meeting title) or the calendar description yield something | `obsidian-meeting-any-agenda` Steps 2c–2d only (skip 2a/2b) | agenda bullets directly under the heading; no project link |
 | 6 | **Plain** | nothing above matched and 5 found nothing | none | plain heading (expected for one-off syncs with no history — not an error) |
 
 ### Category 2 — F2F resolution (A / B)
 
 - **Detect**: exactly one attendee besides you.
-- **Resolve the handle**: take that attendee's email local-part (before `@`). If it contains a `.` (e.g. a contractor suffix like `.sii`, `.b3`), also try the part before the first `.`. Check whether `work/areas/_4_people/@<candidate>.md` exists for either form.
-  - Match found → **2A**, handle = `@<candidate>`. Run `obsidian-meeting-f2f-agenda`'s Steps 2–4 (gather context, read the `przepis_na_f2f.md` template, build the agenda) for that handle. Skip its Step 5 confirmation.
+- **Resolve the handle**: take that attendee's email local-part (before `@`). If it contains a `.` (e.g. a contractor suffix like `.sii`, `.b3`), also try the part before the first `.`. Check whether `@<candidate>.md` exists in the People dir for either form.
+  - Match found → **2A**, handle = `@<candidate>`. Run `obsidian-meeting-f2f-agenda`'s Steps 2–4 (gather context, read the F2F template, build the agenda) for that handle. Skip its Step 5 confirmation.
   - No match for either form → **2B**. Don't guess a handle, and don't check tags/aliases/other fields as a fallback — carry the attendee's raw email into Step 5 so the user can rename/create the matching person file manually. Example:
     ```
     ### jarek x łukasz (10:45–11:00)
@@ -73,7 +71,7 @@ This skill runs unattended (including via the daily cron) — never ask the user
 
 ### Categories 4–6 — project resolution
 
-- `ls work/projects/` and match the meeting title case-insensitively against a filename, ignoring dashes/spaces — per "Journal meeting entries" in CLAUDE.md.
+- Match the meeting title against the work Projects dir only (this skill is work-only), per "Find the project" in CLAUDE.md.
 - Match → category 4. Just link the project; do not gather context or build an agenda.
 - No match → no project file to ground the agenda in. Run only 2c (journal mentions, grep by meeting title instead of project name) and 2d (calendar). If either surfaces something → category 5; if both come up empty → category 6.
 ### Categories 5–6 — carry over links from the previous occurrence
@@ -114,7 +112,7 @@ Fill in the skeleton from Step 2 with data gathered in Steps 3–4. If the journ
 
 ## Step 6 — Save the file
 
-Write tool → `/Users/lsosnicki/obsidian/vault/journal/<YYYY-MM-DD>.md`
+New file → Write tool. Existing file → Edit tool, filling only the empty placeholders (Write policy in CLAUDE.md).
 
 ---
 
@@ -122,7 +120,7 @@ Write tool → `/Users/lsosnicki/obsidian/vault/journal/<YYYY-MM-DD>.md`
 
 ```
 ✅ Daily plan saved:
-📅 /Users/lsosnicki/obsidian/vault/journal/<YYYY-MM-DD>.md
+📅 <Journal dir>/<YYYY-MM-DD>.md
 📆 Meetings: <N>
 🤝 F2F agendas generated: <N>
 📋 Meeting agendas generated: <N>

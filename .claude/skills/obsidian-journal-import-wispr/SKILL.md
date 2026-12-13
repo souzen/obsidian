@@ -7,7 +7,7 @@ description: >
   "import wispr notes", "add new wispr notes to journal", "sync wispr", "load latest note from wispr",
   "zaimportuj notatki z wispr", "dodaj notatki z wispr do dziennika", "są nowe notatki we wispr?".
   Interactive — it asks only before creating a new journal entry; notes for meetings already in the journal are added without asking.
-  Also runs unattended every hour (10:00–17:00) on workdays (launchd), where it never asks and skips notes that would need a new entry.
+  Also runs unattended every 30 minutes (10:00–17:00) on workdays (launchd), where it never asks and skips notes that would need a new entry.
 ---
 
 # Obsidian Journal Import — Wispr Flow
@@ -43,7 +43,7 @@ Call `mcp__wispr-flow__search_meetings` with `since` / `until` (or no dates for 
 
 For each note:
 
-1. **Match the calendar event:** search Outlook (`Microsoft 365:outlook_calendar_search`) for the note's day (once per day) and pick the event whose time overlaps the note's start/end the most (it should cover at least half of the shorter of the two).
+1. **Match the calendar event:** search Outlook (calendar tool in "Journal meeting entries" in CLAUDE.md) for the note's day (once per day) and pick the event whose time overlaps the note's start/end the most (it should cover at least half of the shorter of the two).
    - Match found → use the **calendar title and time** (Wispr titles are auto-generated and often differ). If the note's content clearly does not fit that event's title, flag the mismatch to the user instead of guessing.
    - No match → use the Wispr title and its local time, and tell the user it isn't in the calendar.
 2. **Check the journal** (`vault/journal/<YYYY-MM-DD>.md`) for a `###` heading matching the meeting title, ignoring the time and links:
